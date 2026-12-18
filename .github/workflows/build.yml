@@ -19,17 +19,16 @@ jobs:
           flutter-version: '3.24.0'
           channel: 'stable'
       - run: flutter create --platforms=android --org com.tawsila.miza --project-name tawsila_miza .
+      - run: flutter pub get
       - run: |
           python3 -c '
           from pathlib import Path
-          p = Path("android/app/build.gradle")
-          s = p.read_text()
-          s = s.replace("compileSdk flutter.compileSdkVersion", "compileSdk 34")
-          s = s.replace("minSdk flutter.minSdkVersion", "minSdk 21")
-          s = s.replace("targetSdk flutter.targetSdkVersion", "targetSdk 34")
-          p.write_text(s)
+          for p in Path.home().joinpath(".pub-cache/hosted/pub.dev").glob("app_links-*/android/build.gradle"):
+              txt = p.read_text()
+              if "compileSdkVersion" not in txt:
+                  txt = txt.replace("android {", "android {\n    compileSdkVersion 34", 1)
+                  p.write_text(txt)
           '
-      - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
